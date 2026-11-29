@@ -4,10 +4,10 @@
 # Análisis comparativo de cómputo paralelo en el entrenamiento de un MLP sobre MNIST
 
 <p class="subtitulo"><em>Proyecto final · Plataformas y Algoritmos en Paralelo</em></p>
-<p class="autores"><strong>Francisco Marín-Castillo, Luis Pablo López-Iracheta, Rodrigo Rosales-<mark>[2.º apellido]</mark></strong></p>
+<p class="autores"><strong>Francisco Marín-Castillo, Luis Pablo López-Iracheta, Rodrigo Rosales-Diaz</strong></p>
 <p class="institucion">Universidad Iberoamericana León<br>
 León, Guanajuato, México – Noviembre 2026<br>
-Equipo <mark>[n]</mark> · Profesor(a): <mark>[Nombre]</mark></p>
+Profesor: Javier Iván Manzanares Cuadros</p>
 <p class="resumen"><strong>Resumen:</strong> Entrenamos la misma red (784 → 512 → 256 → 10) sobre MNIST con tres implementaciones: NumPy en CPU con un hilo, CuPy en GPU con retropropagación escrita a mano y PyTorch en GPU, todas con los mismos pesos iniciales y los mismos lotes. La retropropagación se verificó con diferencias finitas (error relativo máximo de 4.2e-08) y las tres versiones llegan a los mismos pesos tras tres pasos de SGD (diferencia de 1.5e-08). Con batch 2048, la GPU es hasta 29.2× (CuPy) y 41.4× (PyTorch) más rápida que NumPy en cómputo, pero con batch 32 la ventaja baja a 1.5–2.0×. Las tres versiones convergen a ≈ 98.1 % de accuracy en 20 épocas con batch 128, con diferencias ≤ 0.04 pp. La GPU solo conviene cuando cada kernel recibe suficiente trabajo: con batch pequeño domina el overhead de lanzamiento y, con batch grande, la transferencia por PCIe llega a un tercio del tiempo total.</p>
 <p class="clave"><strong>Palabras clave:</strong> <em>Cómputo paralelo; GPU; Retropropagación; Speedup; MNIST</em></p>
 </div>
@@ -16,7 +16,7 @@ Equipo <mark>[n]</mark> · Profesor(a): <mark>[Nombre]</mark></p>
 
 Entrenar una red densa es, en esencia, una cadena de multiplicaciones de matrices (GEMM). Cada elemento del resultado se calcula de forma independiente, lo que hace de las GEMM el caso ideal para una GPU [1]. Aun así, que el problema sea paralelizable no garantiza que la GPU acelere: hay que copiar los datos por PCIe, cada operación tiene el costo fijo de lanzar un kernel y, si las matrices son pequeñas, no hay suficiente trabajo para ocupar a todos los multiprocesadores.
 
-El objetivo es **medir y explicar** cuánto acelera la GPU, cuándo no lo hace y cuánto cuesta mover los datos. Para ello comparamos tres niveles de abstracción: CPU secuencial (NumPy, 1 hilo), GPU explícita (CuPy, donde nosotros controlamos la memoria y la sincronización) y un framework optimizado (PyTorch). La sección 5 describe el desarrollo, la 8 los resultados con su análisis y la 10 las conclusiones.
+El objetivo es **medir y explicar** cuánto acelera la GPU, cuándo no lo hace y cuánto cuesta mover los datos. Para ello comparamos tres niveles de abstracción: CPU secuencial (NumPy, 1 hilo), GPU explícita (CuPy, donde nosotros controlamos la memoria y la sincronización) y un framework optimizado (PyTorch). La sección 5 describe el desarrollo, la 8 los resultados con su análisis y la 9 las conclusiones.
 
 ## 2. Tema de la clase
 
@@ -272,14 +272,7 @@ El batch más rápido por época no es el que entrena más rápido (Figura 5). B
 
 PyTorch es muy estable (desviación ≤ 5 % de la media); NumPy con B = 32 (± 17 %) y CuPy con B = 2048 (± 20 %, en apenas 0.17 s) varían más. Limitaciones: (1) **GPU de laptop**, cuyo reloj depende de temperatura y potencia, por lo que también comparamos contra la SGEMM medida; (2) **Windows (WDDM)**, que agrupa lanzamientos de kernels y añade latencia, una hipótesis compatible con el ms/iter constante que no medimos aparte; (3) **memoria pageable**, que limita el ancho de banda H→D; (4) **línea base de un núcleo** de 16 hilos disponibles, como pide el enunciado; (5) **pocas repeticiones** (3 en GPU, 2 en NumPy, 1 en el Protocolo C), y (6) **6 GB de VRAM**, suficientes para MNIST (≈ 220 MB) pero no para datasets mucho mayores.
 
-## 9. Evidencia en video
-
-- <mark>[Liga del video de la demo]</mark>
-- Guion de la demo: `docs/demo.md` en el repositorio.
-
-## 10. Conclusiones
-
-### 10.1 Conclusión general
+## 9. Conclusiones
 
 1. **Las tres implementaciones son equivalentes:** gradcheck con error máximo de 4.2e-08, consistencia de 1.5e-08 y ≈ 98.1 % de accuracy con diferencias ≤ 0.04 pp.
 2. **La GPU acelera solo con batch grande:** 29.2× (CuPy) y 41.4× (PyTorch) en cómputo con B = 2048, pero 1.5–2.0× con B = 32, donde ≈ 96 % del tiempo por iteración es overhead.
@@ -287,21 +280,7 @@ PyTorch es muy estable (desviación ≤ 5 % de la media); NumPy con B = 32 (± 1
 4. **El framework optimizado gana al código manual:** con las mismas GEMM de cuBLAS, PyTorch es 1.2–1.4× más rápido que CuPy por la fusión de kernels y el autograd en C++, y alcanza el 54 % de la SGEMM medida.
 5. **El batch más rápido por época no es el que entrena más rápido:** B = 128 llega a 95 % en ≈ 1.1 s, mientras que B = 2048 no llega en 20 épocas por hacer 15.6× menos actualizaciones.
 
-### 10.2 Conclusiones individuales
-
-**Francisco Marín-Castillo**
-
-<mark>[Conclusión individual]</mark>
-
-**Luis Pablo López-Iracheta**
-
-<mark>[Conclusión individual]</mark>
-
-**Rodrigo Rosales-<mark>[2.º apellido]</mark>**
-
-<mark>[Conclusión individual]</mark>
-
-## 11. Referencias
+## 10. Referencias
 
 [1] Kirk, D. B. y Hwu, W.-m. W. *Programming Massively Parallel Processors: A Hands-on Approach*. Morgan Kaufmann.
 
