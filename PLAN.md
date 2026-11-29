@@ -69,7 +69,7 @@ Entrenar la misma red neuronal (784 → 512 → 256 → 10) sobre MNIST de tres 
 
 ### Rodrigo · Reporte, demo y presentación (rama `pytorch-docs`)
 
-> **Ya tienes todo para empezar:** `git pull origin main` y abre [`docs/reporte.md`](docs/reporte.md). Es el esqueleto del reporte con las secciones que pide la rúbrica, las 5 figuras ya insertadas y notas ✍️ de qué escribir en cada parte. Los números y el análisis con cálculos están en [`docs/resultados.md`](docs/resultados.md); los FLOPs y el gradcheck, en [`docs/numpy.md`](docs/numpy.md).
+> **Estado (sáb 28):** reporte terminado y fusionado (PR #6): [`docs/reporte.md`](docs/reporte.md) y [`docs/reporte.pdf`](docs/reporte.pdf), 10 págs., sin notas ✍️ pendientes. Presentación en PDF (PR #7): [`docs/presentacion.pdf`](docs/presentacion.pdf). README con declaración de IA, entregables y resultados (PR #8). **Pendiente:** confirmar la demo (en vivo o video) y ensayar los 10 min.
 
 1. Redactar [`docs/reporte.md`](docs/reporte.md) siguiendo las notas ✍️, incluida la **declaración de uso de IA** (ya trae un borrador; cada quien completa su parte).
 2. Entender la versión PyTorch para la defensa (te la puede preguntar el profe): por qué `zero_grad` va antes del backward, por qué se copian los pesos como `W.T` (`nn.Linear` guarda `(salida, entrada)`), por qué TF32 desactivado y SGD sin momentum.
@@ -79,21 +79,23 @@ Entrenar la misma red neuronal (784 → 512 → 256 → 10) sobre MNIST de tres 
 
 ### Cierre · Los tres juntos
 
-1. Revisar y fusionar los 3 PRs (cada PR lo aprueba alguien que no lo escribió).
-2. Uno corre todo desde `main` en limpio para confirmar que es reproducible.
-3. Leer el reporte completo y ensayar la defensa: cada quien explica su parte **y** sabe derivar el backward.
+1. ~~Revisar y fusionar los PRs~~ ✅ (PRs #1–#8 en `main`).
+2. **Pendiente:** uno corre todo desde `main` en un clon limpio para confirmar que es reproducible (`setup_entorno.ps1`, `--gradcheck`, `--consistency`, `--mode quick`).
+3. **Pendiente:** leer el reporte completo y ensayar la defensa: cada quien explica su parte **y** sabe derivar el backward.
+4. **Pendiente:** definir la demo (en vivo o video) y cronometrar la presentación (10 min ± 1).
+5. **Pendiente:** subir a Moodle el lunes 30 en la noche.
 
-> **Ruta crítica:** ~~gradcheck~~ ✅ → ~~CuPy~~ ✅ → ~~PyTorch~~ ✅ → ~~`--mode quick`~~ ✅ → ~~experimentos `full`~~ ✅ → **reporte y presentación (Rodrigo)** → prueba desde un clon limpio y ensayo (los tres).
+> **Ruta crítica:** ~~gradcheck~~ ✅ → ~~CuPy~~ ✅ → ~~PyTorch~~ ✅ → ~~`--mode quick`~~ ✅ → ~~experimentos `full`~~ ✅ → ~~reporte y presentación~~ ✅ → **demo, prueba desde un clon limpio y ensayo (los tres)** → entrega.
 
 ## Calendario
 
-| Día | Meta | Listo cuando… |
-|---|---|---|
-| **Jue 26** | Paso 0, derivación del backward juntos y **código de cada quien** | `--gradcheck` aprobado y TODOs escritos en las 3 ramas |
-| **Vie 27** | Fusionar las tres ramas en `main` | `--gradcheck` aprobado · `--consistency` < 1e-4 · `run_experiments.py --mode quick` sin errores |
-| **Sáb 28** | Correr el Protocolo T y el C en la laptop de Francisco y subir `results/` | CSV y `fig_*.png` en el repo |
-| **Dom 29** | Reporte (`docs/reporte.md` → PDF) y presentación con los resultados | PDF de 6–10 págs. y diapositivas listas |
-| **Lun 30** | Revisión final, congelar el repo, ensayar y **entregar** | Subido a Moodle |
+| Día | Meta | Listo cuando… | Estado |
+|---|---|---|---|
+| **Jue 26** | Paso 0, derivación del backward juntos y **código de cada quien** | `--gradcheck` aprobado y TODOs escritos en las 3 ramas | ✅ |
+| **Vie 27** | Fusionar las tres ramas en `main` | `--gradcheck` aprobado · `--consistency` < 1e-4 · `run_experiments.py --mode quick` sin errores | ✅ |
+| **Sáb 28** | Correr el Protocolo T y el C en la laptop de Francisco y subir `results/` | CSV y `fig_*.png` en el repo | ✅ (adelantado al jue 26) |
+| **Dom 29** | Reporte (`docs/reporte.md` → PDF) y presentación con los resultados | PDF de 6–10 págs. y diapositivas listas | ✅ (adelantado) · falta la demo |
+| **Lun 30** | Revisión final, prueba en clon limpio, congelar el repo, ensayar y **entregar** | Subido a Moodle | Pendiente |
 
 ## Cómo trabajamos en el repo
 
@@ -124,18 +126,18 @@ Lo que da la plantilla: `forward` devuelve la pérdida **ya promediada** sobre e
 
 ## Checklist de la rúbrica (lo que da puntos)
 
-- [ ] `--gradcheck` aprobado en los 6 parámetros (error relativo < 1e-6, float64)
-- [ ] NumPy y CuPy difieren ≤ 0.5 pp en accuracy final · `--consistency` < 1e-4
-- [ ] Datos y pesos en VRAM todo el bucle; sin `.item()` por iteración; warm-up y sincronización
-- [ ] PyTorch: misma red, pesos copiados (`W.T`), SGD sin momentum, fp32 **sin TF32**
-- [ ] Protocolo T: 4 batches (32, 128, 512, 2048), 3 reps GPU, ≥1 NumPy (ideal 2), H→D / D→H / cómputo por separado
-- [ ] Protocolo C: batch 128, 20 épocas, 3 backends, curvas de pérdida y accuracy, tiempo hasta 95 %
-- [ ] Speedup en cómputo y total por batch; FLOPs derivados a mano; GFLOP/s vs SGEMM y vs pico de la GPU
-- [ ] Análisis: subutilización con batch chico, saturación, PCIe, cuBLAS/cuDNN y fusión de kernels
-- [ ] README reproducible desde un clon limpio · semillas · versiones · logs y CSV generados por script
-- [ ] Reporte 6–10 págs. con ≥ 4 figuras con unidades, hardware completo y **declaración de uso de IA**
-- [ ] Presentación de 10 min ± 1 con demo o video
-- [ ] (Bonus +10) Kernel Numba `@cuda.jit` de ReLU o gradiente vs CuPy
+- [x] `--gradcheck` aprobado en los 6 parámetros (error relativo < 1e-6, float64) → máx. 4.2e-08
+- [x] NumPy y CuPy difieren ≤ 0.5 pp en accuracy final · `--consistency` < 1e-4 → 98.09 % vs 98.11 % (0.02 pp) · 1.5e-08
+- [x] Datos y pesos en VRAM todo el bucle; sin `.item()` por iteración; warm-up y sincronización
+- [x] PyTorch: misma red, pesos copiados (`W.T`), SGD sin momentum, fp32 **sin TF32**
+- [x] Protocolo T: 4 batches (32, 128, 512, 2048), 3 reps GPU, ≥1 NumPy (ideal 2), H→D / D→H / cómputo por separado → 3 reps GPU y 2 de NumPy
+- [x] Protocolo C: batch 128, 20 épocas, 3 backends, curvas de pérdida y accuracy, tiempo hasta 95 % → en GPU también con los otros 3 batches
+- [x] Speedup en cómputo y total por batch; FLOPs derivados a mano; GFLOP/s vs SGEMM y vs pico de la GPU
+- [x] Análisis: subutilización con batch chico, saturación, PCIe, cuBLAS/cuDNN y fusión de kernels
+- [ ] README reproducible desde un clon limpio · semillas · versiones · logs y CSV generados por script → todo listo en el repo; **falta probarlo en un clon limpio**
+- [x] Reporte 6–10 págs. con ≥ 4 figuras con unidades, hardware completo y **declaración de uso de IA** → 10 págs., 5 figuras
+- [ ] Presentación de 10 min ± 1 con demo o video → PDF listo; **falta la demo y el ensayo**
+- [ ] (Bonus +10) Kernel Numba `@cuda.jit` de ReLU o gradiente vs CuPy → no iniciado (opcional)
 
 ## Penalizaciones a evitar
 
