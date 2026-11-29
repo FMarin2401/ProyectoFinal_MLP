@@ -14,7 +14,7 @@ Se entrena la misma red (784 → 512 ReLU → 256 ReLU → 10 Softmax) sobre MNI
 
 El enunciado y la rúbrica están en [`docs/Proyecto_final.pdf`](docs/Proyecto_final.pdf). El plan de trabajo del equipo está en [`PLAN.md`](PLAN.md).
 
-**Entregables:** reporte en [`docs/reporte.pdf`](docs/reporte.pdf) (fuente: [`docs/reporte.md`](docs/reporte.md)) y presentación en [`docs/presentacion.pdf`](docs/presentacion.pdf).
+**Entregables:** reporte en [`docs/reporte.pdf`](docs/reporte.pdf) (fuente: [`docs/reporte.md`](docs/reporte.md), con el formato de la plantilla de Reporte Técnico; se regenera con `python docs/build_reporte.py`, que requiere pandoc y `pip install weasyprint`) y presentación en [`docs/presentacion.pdf`](docs/presentacion.pdf).
 
 ## Resultados principales
 
