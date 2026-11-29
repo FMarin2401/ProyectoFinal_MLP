@@ -80,12 +80,12 @@ Entrenar la misma red neuronal (784 → 512 → 256 → 10) sobre MNIST de tres 
 ### Cierre · Los tres juntos
 
 1. ~~Revisar y fusionar los PRs~~ ✅ (PRs #1–#8 en `main`).
-2. **Pendiente:** uno corre todo desde `main` en un clon limpio para confirmar que es reproducible (`setup_entorno.ps1`, `--gradcheck`, `--consistency`, `--mode quick`).
+2. ~~Correr todo desde `main` en un clon limpio~~ ✅ (sáb 28, `bdf5f4e`): `setup_entorno.ps1` sin errores, `--gradcheck` aprobado (máx. 4.17e-08), `--consistency` aprobado (1.49e-08) y `--mode quick` con las 9 corridas OK. MNIST se bajó desde cero; torch salió de la caché de pip.
 3. **Pendiente:** leer el reporte completo y ensayar la defensa: cada quien explica su parte **y** sabe derivar el backward.
 4. **Pendiente:** definir la demo (en vivo o video) y cronometrar la presentación (10 min ± 1).
 5. **Pendiente:** subir a Moodle el lunes 30 en la noche.
 
-> **Ruta crítica:** ~~gradcheck~~ ✅ → ~~CuPy~~ ✅ → ~~PyTorch~~ ✅ → ~~`--mode quick`~~ ✅ → ~~experimentos `full`~~ ✅ → ~~reporte y presentación~~ ✅ → **demo, prueba desde un clon limpio y ensayo (los tres)** → entrega.
+> **Ruta crítica:** ~~gradcheck~~ ✅ → ~~CuPy~~ ✅ → ~~PyTorch~~ ✅ → ~~`--mode quick`~~ ✅ → ~~experimentos `full`~~ ✅ → ~~reporte y presentación~~ ✅ → ~~prueba desde un clon limpio~~ ✅ → **demo y ensayo (los tres)** → entrega.
 
 ## Calendario
 
@@ -95,7 +95,7 @@ Entrenar la misma red neuronal (784 → 512 → 256 → 10) sobre MNIST de tres 
 | **Vie 27** | Fusionar las tres ramas en `main` | `--gradcheck` aprobado · `--consistency` < 1e-4 · `run_experiments.py --mode quick` sin errores | ✅ |
 | **Sáb 28** | Correr el Protocolo T y el C en la laptop de Francisco y subir `results/` | CSV y `fig_*.png` en el repo | ✅ (adelantado al jue 26) |
 | **Dom 29** | Reporte (`docs/reporte.md` → PDF) y presentación con los resultados | PDF de 6–10 págs. y diapositivas listas | ✅ (adelantado) · falta la demo |
-| **Lun 30** | Revisión final, prueba en clon limpio, congelar el repo, ensayar y **entregar** | Subido a Moodle | Pendiente |
+| **Lun 30** | Revisión final, prueba en clon limpio, congelar el repo, ensayar y **entregar** | Subido a Moodle | Pendiente (clon limpio ✅ adelantado al sáb 28) |
 
 ## Cómo trabajamos en el repo
 
@@ -134,7 +134,7 @@ Lo que da la plantilla: `forward` devuelve la pérdida **ya promediada** sobre e
 - [x] Protocolo C: batch 128, 20 épocas, 3 backends, curvas de pérdida y accuracy, tiempo hasta 95 % → en GPU también con los otros 3 batches
 - [x] Speedup en cómputo y total por batch; FLOPs derivados a mano; GFLOP/s vs SGEMM y vs pico de la GPU
 - [x] Análisis: subutilización con batch chico, saturación, PCIe, cuBLAS/cuDNN y fusión de kernels
-- [ ] README reproducible desde un clon limpio · semillas · versiones · logs y CSV generados por script → todo listo en el repo; **falta probarlo en un clon limpio**
+- [x] README reproducible desde un clon limpio · semillas · versiones · logs y CSV generados por script → probado en un clon limpio el sáb 28
 - [x] Reporte 6–10 págs. con ≥ 4 figuras con unidades, hardware completo y **declaración de uso de IA** → 10 págs., 5 figuras
 - [ ] Presentación de 10 min ± 1 con demo o video → PDF listo; **falta la demo y el ensayo**
 - [ ] (Bonus +10) Kernel Numba `@cuda.jit` de ReLU o gradiente vs CuPy → no iniciado (opcional)
